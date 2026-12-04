@@ -1909,26 +1909,48 @@ body.driver-open {
   }
 }
 
-/* Plan obok mapy (od 1000 px) */
+/* Mapa przy planie na tablecie: węższy ekran – mapa nad planem; od 1000 px – obok planu, przyklejona */
 .plan-layout--map {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 16px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.plan-map {
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + 12px);
+.plan-layout--map .plan-map {
+  order: -1;
+}
+
+.plan-map[hidden] {
+  display: none;
 }
 
 .plan-map__canvas {
-  height: calc(100vh - 160px);
-  min-height: 360px;
+  height: min(45vh, 440px);
+  min-height: 280px;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--surface-2);
+}
+
+@media (min-width: 1000px) {
+  .plan-layout--map {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .plan-layout--map .plan-map {
+    order: 0;
+    position: sticky;
+    top: calc(env(safe-area-inset-top) + 12px);
+  }
+
+  .plan-map__canvas {
+    height: calc(100vh - 160px);
+    min-height: 360px;
+  }
 }
 
 .plan-map__caption {

@@ -163,9 +163,11 @@ function dayFold(day: DayDoc, trip: Trip, zone: string, body: HTMLElement[], cou
   return el;
 }
 
-// Układ tabletowy (zgoda Jacka z 5.11.2026): od 768 px „Wszyscy” w kolumnach osób, od 1000 px mapa obok planu
+// Układ tabletowy (zgoda Jacka z 5.11.2026): od 768 px „Wszyscy” w kolumnach osób.
+// Mapa na tablecie w obu orientacjach (uwaga Jacka z 4.12.2026 – w pionie jej nie było): od 1000 px obok planu,
+// węższy tablet – nad planem (CSS). Warunek wysokości wyklucza telefon obrócony w poziomie.
 const COLUMNS_QUERY = '(min-width: 768px)';
-const MAP_QUERY = '(min-width: 1000px)';
+const MAP_QUERY = '(min-width: 600px) and (min-height: 600px)';
 const media = (q: string) => (typeof matchMedia === 'function' ? matchMedia(q) : null);
 
 /** Dzień w kolumnach: wspólne punkty + po jednej kolumnie na osobę z jej punktami indywidualnymi. */
@@ -196,14 +198,25 @@ export function planSection(trip: Trip, me: Me, members: Member[], days: DayDoc[
   const map = mapExport(trip, days, me.uid, amApproved);
   const columnsMq = media(COLUMNS_QUERY);
   const mapMq = media(MAP_QUERY);
-  const side = mapMq?.matches ? planMap() : null;
+  // mapa (Leaflet) powstaje dopiero na szerokim ekranie – także po obróceniu tabletu
+  let side: ReturnType<typeof planMap> | null = null;
   const main = h('div', { class: 'plan-main' });
-  const layout = h('div', { class: side ? 'plan-layout plan-layout--map' : 'plan-layout' }, main, side?.el ?? null);
+  const layout = h('div', { class: 'plan-layout' }, main);
+  const syncMap = () => {
+    const on = !!mapMq?.matches;
+    if (on && !side) {
+      side = planMap();
+      layout.append(side.el);
+    }
+    if (side) side.el.hidden = !on;
+    layout.classList.toggle('plan-layout--map', on);
+  };
+  syncMap();
   let shown: { day: DayDoc; zone: string; items: PlanItem[]; el: HTMLDetailsElement }[] = [];
 
   /** Mapa: punkty rozwiniętych dni (albo wszystkich, gdy żaden nie jest rozwinięty). */
   const updateMap = () => {
-    if (!side) return;
+    if (!side || side.el.hidden) return;
     const open = shown.filter((d) => d.el.open);
     const source = open.length ? open : shown;
     const points: MapPoint[] = [];
@@ -305,5 +318,9 @@ export function planSection(trip: Trip, me: Me, members: Member[], days: DayDoc[
   draw();
   // obrót tabletu: kolumny osób włączają się i wyłączają bez przeładowania
   columnsMq?.addEventListener?.('change', () => draw());
+  mapMq?.addEventListener?.('change', () => {
+    syncMap();
+    updateMap();
+  });
   return fold({ id: `${trip.id}:plan`, title: 'Plan', meta: days.length ? plural(days.length, 'dzień', 'dni', 'dni') : undefined, open: true }, layout);
 }
