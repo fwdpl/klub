@@ -1,5 +1,9 @@
 # Zmiany
 
+## 1.19.1 — mapa na tablecie także w pionie
+
+- Mapa przy planie pokazuje się na tablecie w obu położeniach: trzymanym pionowo – nad planem, poziomo – obok planu. Po obróceniu tabletu mapa pojawia się albo przesuwa od razu, bez odświeżania. Telefon bez zmian (bez mapy).
+
 ## 1.19.0 — checklista z pliku od Claude
 
 - Lista „Do zrobienia przed wyjazdem”: zadania od organizatora pogrupowane (np. Dokumenty, Przed wylotem), z terminem i odznaką „po terminie”, opisem i przyciskami linków (link partnerski jest oznaczony). Każdy widzi tylko zadania dla siebie. Odhaczanie działa też bez internetu. Własne punkty zostają pod zadaniami.
