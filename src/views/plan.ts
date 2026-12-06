@@ -214,7 +214,19 @@ export function planSection(trip: Trip, me: Me, members: Member[], days: DayDoc[
   syncMap();
   let shown: { day: DayDoc; zone: string; items: PlanItem[]; el: HTMLDetailsElement }[] = [];
 
-  /** Mapa: punkty rozwiniętych dni (albo wszystkich, gdy żaden nie jest rozwinięty). */
+  /** Punkty dnia z położeniem (numer = kolejność w dniu) i liczba miejsc bez położenia. */
+  const pointsOf = (day: DayDoc, items: PlanItem[]) => {
+    const points: MapPoint[] = [];
+    let missing = 0;
+    items.forEach((i, n) => {
+      const p = i.place;
+      if (p?.lat !== undefined && p?.lng !== undefined) points.push({ lat: p.lat, lng: p.lng, n: n + 1, title: `${timeOf(i.start)} ${i.title}`, day: formatLocal(day.date) });
+      else if (p) missing += 1;
+    });
+    return { points, missing };
+  };
+
+  /** Mapa obok planu: punkty rozwiniętych dni (albo wszystkich, gdy żaden nie jest rozwinięty). */
   const updateMap = () => {
     if (!side || side.el.hidden) return;
     const open = shown.filter((d) => d.el.open);
@@ -222,14 +234,32 @@ export function planSection(trip: Trip, me: Me, members: Member[], days: DayDoc[
     const points: MapPoint[] = [];
     let missing = 0;
     for (const { day, items } of source) {
-      items.forEach((i, n) => {
-        const p = i.place;
-        if (p?.lat !== undefined && p?.lng !== undefined) points.push({ lat: p.lat, lng: p.lng, n: n + 1, title: `${timeOf(i.start)} ${i.title}`, day: formatLocal(day.date) });
-        else if (p) missing += 1;
-      });
+      const r = pointsOf(day, items);
+      points.push(...r.points);
+      missing += r.missing;
     }
     const what = open.length === 1 ? formatLocal(open[0].day.date) : open.length ? `${open.length} dni` : 'cały plan';
     side.show(points, `Na mapie: ${what} – ${plural(points.length, 'punkt', 'punkty', 'punktów')}${missing ? ` (bez położenia: ${missing})` : ''}. Rozwiń dzień, żeby zobaczyć tylko jego punkty.`);
+  };
+
+  /**
+   * Telefon (prośba Jacka z 6.12.2026): zwinięta „Mapa dnia” w każdym dniu z punktami na mapie –
+   * rozwija się strzałką, mapa (Leaflet) ładuje się dopiero przy pierwszym rozwinięciu.
+   */
+  const dayMap = (day: DayDoc, items: PlanItem[]): HTMLElement | null => {
+    const { points, missing } = pointsOf(day, items);
+    if (!points.length) return null;
+    const holder = h('div');
+    const el = fold({ title: 'Mapa dnia', meta: plural(points.length, 'punkt', 'punkty', 'punktów'), open: false, className: 'day-map', level: 'h3' }, holder);
+    let made = false;
+    el.addEventListener('toggle', () => {
+      if (!el.open || made) return;
+      made = true;
+      const m = planMap();
+      holder.append(m.el);
+      m.show(points, `${plural(points.length, 'punkt', 'punkty', 'punktów')}${missing ? ` (bez położenia: ${missing})` : ''}. Numer = kolejność w dniu; stuknij pinezkę po nazwę.`);
+    });
+    return el;
   };
   // toggle nie „bąbelkuje” – łapiemy go w fazie przechwytywania
   main.addEventListener('toggle', (e) => (e.target as HTMLElement).matches?.('details.plan-day') && updateMap(), true);
@@ -251,7 +281,8 @@ export function planSection(trip: Trip, me: Me, members: Member[], days: DayDoc[
     const dayEls = visible.map(({ day, zone, items }) => {
       const card = (i: PlanItem) => itemCard(i, day, zone, trip, members, me, mode);
       const cols = mode === 'all' && columnsMq?.matches ? personColumns(items, members, card) : null;
-      return dayFold(day, trip, zone, cols ? [cols] : items.map(card), items.length, tag !== null, me.isOrganizer);
+      const miniMap = side && !side.el.hidden ? null : dayMap(day, items);
+      return dayFold(day, trip, zone, [...(miniMap ? [miniMap] : []), ...(cols ? [cols] : items.map(card))], items.length, tag !== null, me.isOrganizer);
     });
     shown = visible.map((v, i) => ({ ...v, el: dayEls[i] }));
     const setAll = (open: boolean) => {
@@ -320,7 +351,7 @@ export function planSection(trip: Trip, me: Me, members: Member[], days: DayDoc[
   columnsMq?.addEventListener?.('change', () => draw());
   mapMq?.addEventListener?.('change', () => {
     syncMap();
-    updateMap();
+    draw(); // „Mapa dnia” tylko bez mapy obok planu
   });
   return fold({ id: `${trip.id}:plan`, title: 'Plan', meta: days.length ? plural(days.length, 'dzień', 'dni', 'dni') : undefined, open: true }, layout);
 }
