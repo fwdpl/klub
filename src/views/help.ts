@@ -31,7 +31,7 @@ const tripHeadRows = (isOrganizer: boolean): Row[] => [
 
 const TRIP: Row[] = [
   ['today', 'Dziś', 'W czasie wyjazdu: co teraz i dalej, pogoda, nocleg, „📍 Jestem na miejscu”.'],
-  ['plan', 'Plan', 'Dni i punkty, „Mój plan / Wszyscy”, pogoda, dodaj do kalendarza, pobierz na mapę.'],
+  ['plan', 'Plan', 'Dni i punkty, „Mój plan / Wszyscy”, pogoda, mapa dnia, dodaj do kalendarza, pobierz na mapę.'],
   ['flights', 'Loty', 'Loty z godzinami w czasie miejsca.'],
   ['hotels', 'Noclegi', 'Adresy; Nawiguj, Zadzwoń, 🚕 Pokaż kierowcy.'],
   ['checklist', 'Lista', 'Do zrobienia przed wyjazdem: zadania od organizatora (z linkami) i Twoje punkty; odhaczasz też bez internetu.'],

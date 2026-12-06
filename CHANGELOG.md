@@ -1,5 +1,9 @@
 # Zmiany
 
+## 1.20.0 — mapa dnia na telefonie
+
+- Na telefonie w każdym dniu planu z punktami na mapie jest zwinięta „Mapa dnia”. Stuknięcie strzałki rozwija mapę z ponumerowanymi punktami tego dnia (numer = kolejność), kolejne stuknięcie ją zwija. Mapa ładuje się dopiero po rozwinięciu. Bez internetu jej kafelki się nie wczytają.
+
 ## 1.19.1 — mapa na tablecie także w pionie
 
 - Mapa przy planie pokazuje się na tablecie w obu położeniach: trzymanym pionowo – nad planem, poziomo – obok planu. Po obróceniu tabletu mapa pojawia się albo przesuwa od razu, bez odświeżania. Telefon bez zmian (bez mapy).

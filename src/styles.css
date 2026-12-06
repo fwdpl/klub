@@ -1947,10 +1947,37 @@ body.driver-open {
     top: calc(env(safe-area-inset-top) + 12px);
   }
 
-  .plan-map__canvas {
+  .plan-layout--map .plan-map__canvas {
     height: calc(100vh - 160px);
     min-height: 360px;
   }
+}
+
+/* „Mapa dnia” na telefonie: zwinięta, rozwijana strzałką (prośba Jacka z 6.12.2026) */
+.day-map {
+  margin: 4px 0 12px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.day-map > .fold__head {
+  min-height: 44px;
+}
+
+.day-map .fold__title {
+  margin: 0;
+  font-size: 15px;
+}
+
+.day-map[open] > .fold__body {
+  padding-bottom: 12px;
+}
+
+.day-map .plan-map__canvas {
+  height: min(50vh, 380px);
+  min-height: 240px;
 }
 
 .plan-map__caption {
